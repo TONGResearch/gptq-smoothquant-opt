@@ -26,7 +26,11 @@ def c4_calib(tokenizer, nsamples=128, seqlen=2048, seed=0):
             ids = tokenizer(data[i]["text"], return_tensors="pt").input_ids
             if ids.shape[1] >= seqlen:
                 break
-        start = random.randint(0, ids.shape[1] - seqlen - 1)
+        # a text of exactly seqlen tokens makes the reference call randint(0, -1) and crash;
+        # take its only valid window instead. Other cases draw exactly as the reference does.
+        start = 0
+        if ids.shape[1] > seqlen:
+            start = random.randint(0, ids.shape[1] - seqlen - 1)
         samples.append(ids[:, start:start + seqlen])
     return samples
 

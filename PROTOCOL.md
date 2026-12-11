@@ -38,3 +38,8 @@ Match rules:
 ## Environment
 
 Recorded automatically into every result JSON (commit hash, dirty flag, library versions, GPU). A result from a dirty tree doesn't go into a table.
+
+## Dated notes
+
+- 2026-12-11. No rule changed. Two implementation details were aligned with the GPTQ reference after review: attention runs in eager mode (explicit matmul + softmax, as in transformers 4.21) and the eval cross-entropy is computed in fp16 before upcasting. Both were found by reading the reference code, not by looking at which setting gives closer numbers.
+- 2026-12-11. Refinement of the step-2 expectation: LLM.int8() Appendix C already shows outlier features in some layers at 1.3B; what changes around 6.7B is that they spread to almost all layers and most sequence positions. So "smaller gap at 1.3B" is still the expectation, but outlier channels should be visible at 1.3B.
