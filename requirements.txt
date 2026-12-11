@@ -1,0 +1,6 @@
+torch
+transformers>=4.56
+datasets
+accelerate
+numpy
+matplotlib
