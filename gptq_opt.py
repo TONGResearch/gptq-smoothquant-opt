@@ -4,6 +4,7 @@
 """
 import argparse
 import time
+from pathlib import Path
 
 import torch
 
@@ -22,6 +23,8 @@ p.add_argument("--percdamp", type=float, default=0.01)
 p.add_argument("--seed", type=int, default=0)
 p.add_argument("--split", default="test", help="wikitext-2 split used for perplexity")
 p.add_argument("--out", default=None)
+p.add_argument("--save", action="store_true",
+               help="also write the quantized state_dict to cache/quantized/<model>/<tag>_s<seed>.pt")
 a = p.parse_args()
 
 dev = torch.device("cuda")
@@ -41,7 +44,19 @@ print(f"{a.model} {a.method}{bits} -> wikitext2 ({a.split}) ppl {ppl:.2f}")
 
 short = a.model.split("/")[-1]
 tag = "fp16" if a.method == "fp16" else f"{a.method}_w{a.wbits}" + (f"_g{a.groupsize}" if a.groupsize > 0 else "") + ("_ao" if a.act_order else "")
-save(a.out or f"results/step1/{short}/{tag}_s{a.seed}.json", {
+if a.save:
+    # fake-quantized weights, still stored as fp16; used by demo.py so GPTQ is not re-run
+    path = Path("cache/quantized") / short / f"{tag}_s{a.seed}.pt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(model.state_dict(), path)
+    print(f"saved {path}")
+
+# exports and split checks get their own folders, so they never overwrite a step-1 table result
+default_out = f"results/step1/{short}/{tag}_s{a.seed}.json"
+if a.save or a.split != "test":
+    kind = "exports" if a.save else "checks"
+    default_out = f"results/{kind}/{short}/{tag}_s{a.seed}_{a.split}.json"
+save(a.out or default_out, {
     "args": vars(a),
     "ppl": ppl,
     "quant_seconds": qtime,
