@@ -1,0 +1,28 @@
+{
+  "args": {
+    "model": "facebook/opt-1.3b",
+    "method": "rtn",
+    "wbits": 4,
+    "groupsize": -1,
+    "act_order": false,
+    "nsamples": 128,
+    "percdamp": 0.01,
+    "seed": 0,
+    "split": "test",
+    "out": null
+  },
+  "ppl": 48.19345474243164,
+  "quant_seconds": 3.558096170425415,
+  "layer_errors": {},
+  "env": {
+    "commit": "3a3e2c5",
+    "dirty": false,
+    "python": "3.10.12",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "transformers": "5.20.2",
+    "datasets": "5.2.0",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "finished": "2026-12-12 17:02:29"
+}
