@@ -1,6 +1,7 @@
 import random
 
 from datasets import load_dataset
+from huggingface_hub import hf_hub_download
 
 
 def wikitext2_ids(tokenizer, split="test"):
@@ -13,11 +14,10 @@ def wikitext2_ids(tokenizer, split="test"):
 
 def c4_calib(tokenizer, nsamples=128, seqlen=2048, seed=0):
     # Same sampling loop as IST-DASLab/gptq datautils.get_c4, so seed 0 should pick the same windows.
-    data = load_dataset(
-        "allenai/c4",
-        data_files={"train": "en/c4-train.00000-of-01024.json.gz"},
-        split="train",
-    )
+    # Fetch the one shard as a file and read it as plain json: same rows in the same order as
+    # load_dataset("allenai/c4", data_files=...), but it also works with HF_HUB_OFFLINE=1.
+    shard = hf_hub_download("allenai/c4", "en/c4-train.00000-of-01024.json.gz", repo_type="dataset")
+    data = load_dataset("json", data_files=shard, split="train")
     random.seed(seed)
     samples = []
     for _ in range(nsamples):
