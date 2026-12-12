@@ -13,11 +13,15 @@ COLS = ["fp16", "rtn_w4", "gptq_w4", "rtn_w3", "gptq_w3"]
 
 
 def fmt(x):
-    return f"{x:.3g}" if x >= 1000 else f"{x:.2f}"
+    # >= 1000 printed like the paper (1.3e3): 2 significant digits, which is also the match rule
+    if x >= 1000:
+        mant, exp = f"{x:.1e}".split("e")
+        return f"{mant}e{int(exp)}"
+    return f"{x:.2f}"
 
 
 def step1():
-    runs = defaultdict(list)
+    seeds = defaultdict(dict)
     for f in Path("results/step1").glob("*/*.json"):
         r = json.loads(f.read_text())
         if r.get("env", {}).get("dirty") is not False:  # PROTOCOL: dirty-tree runs stay out
@@ -27,13 +31,20 @@ def step1():
             continue
         col = "fp16" if a["method"] == "fp16" else f"{a['method']}_w{a['wbits']}"
         m = a["model"].split("/")[-1]
-        runs[(m, col)].append(r["ppl"])
-    lines = ["| model | " + " | ".join(COLS) + " |", "|---" * (len(COLS) + 1) + "|"]
+        # only the protocol runs: GPTQ seeds 0-2 with 128 samples and 1% damping
+        if a["method"] == "gptq" and (a["seed"] not in (0, 1, 2)
+                or a.get("nsamples") != 128 or a.get("percdamp") != 0.01):
+            continue
+        cell = seeds[(m, col)]
+        if a["seed"] in cell:
+            raise ValueError(f"duplicate run for {m} {col} seed {a['seed']}: {f}")
+        cell[a["seed"]] = r["ppl"]
+    lines =["| model | " + " | ".join(COLS) + " |", "|---" * (len(COLS) + 1) + "|"]
     for m in PAPER:
         cells = []
         for c in COLS:
-            v = runs.get((m, c))
-            if not v:
+            v = list(seeds.get((m, c), {}).values())
+            if not v or (c.startswith("gptq_") and len(v) != 3):
                 cells.append("–")
                 continue
             mean = statistics.mean(v)
@@ -44,6 +55,23 @@ def step1():
             cells.append(s)
         lines.append(f"| {m} | " + " | ".join(cells) + " |")
     lines.append("\nours (paper). ± = std over seeds.")
+
+    # PROTOCOL judges the seed mean against the 2% rule; single seeds are listed, not judged
+    lines += ["\nGPTQ deviation from the paper, per seed and for the mean:\n",
+              "| model | config | seed 0 | seed 1 | seed 2 | mean |", "|---|---|---|---|---|---|"]
+    for m in PAPER:
+        for c in ("gptq_w4", "gptq_w3"):
+            by_seed = seeds.get((m, c))
+            if not by_seed:
+                continue
+            ref = PAPER[m][c]
+            cells = [f"{100 * (by_seed[s] - ref) / ref:+.1f}%" if s in by_seed else "–" for s in (0, 1, 2)]
+            if len(by_seed) == 3:
+                mean = statistics.mean(by_seed.values())
+                cells.append(f"{100 * (mean - ref) / ref:+.1f}%")
+            else:
+                cells.append("–")
+            lines.append(f"| {m} | {c} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
 
