@@ -48,7 +48,8 @@ def layer0_inputs(model, batches, dev):
     try:
         for ids in batches:
             try:
-                model(ids.to(dev))
+                # no KV cache: samples of one shape share a context, a cache would make it stateful
+                model(ids.to(dev), use_cache=False)
             except _Stop:
                 pass
     finally:
