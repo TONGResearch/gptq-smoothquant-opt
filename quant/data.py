@@ -38,7 +38,9 @@ def c4_calib(tokenizer, nsamples=128, seqlen=2048, seed=0):
 def pile_calib(tokenizer, nsamples=512, seqlen=512, seed=42):
     # SmoothQuant's generate_act_scales.py: shuffle pile val with seed 42, take the first n texts,
     # truncate to seqlen (so samples have different lengths).
-    data = load_dataset("mit-han-lab/pile-val-backup", split="validation")
+    # Read the single file as json, as SmoothQuant's own calibration code does; works offline.
+    shard = hf_hub_download("mit-han-lab/pile-val-backup", "val.jsonl.zst", repo_type="dataset")
+    data = load_dataset("json", data_files=shard, split="train")
     data = data.shuffle(seed=seed)
     return [
         tokenizer(data[i]["text"], return_tensors="pt", max_length=seqlen, truncation=True).input_ids
