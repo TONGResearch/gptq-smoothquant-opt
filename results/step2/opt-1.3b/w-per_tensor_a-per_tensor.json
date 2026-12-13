@@ -1,0 +1,24 @@
+{
+  "args": {
+    "model": "facebook/opt-1.3b",
+    "w": "per_tensor",
+    "a": "per_tensor",
+    "smooth": null,
+    "fp16": false,
+    "calib": 512,
+    "seed": 0,
+    "out": null
+  },
+  "ppl": 15.842486381530762,
+  "env": {
+    "commit": "769851b",
+    "dirty": false,
+    "python": "3.10.12",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "transformers": "5.20.2",
+    "datasets": "5.2.0",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "finished": "2026-12-13 03:14:19"
+}
