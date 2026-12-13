@@ -1,0 +1,66 @@
+{
+  "args": {
+    "model": "facebook/opt-1.3b",
+    "configs": [
+      "fp16",
+      "rtn_w3_s0",
+      "gptq_w3_s0"
+    ],
+    "prompts": "demo/prompts.txt",
+    "max_new_tokens": 40,
+    "out": null
+  },
+  "prompts": [
+    "Question: What is the capital of Japan?\nAnswer:",
+    "Question: Which planet is known as the Red Planet?\nAnswer:",
+    "Question: Who wrote the novel Pride and Prejudice?\nAnswer:",
+    "The last train had already left when I found a blue envelope on the platform. Inside was",
+    "A solar panel produces electricity when",
+    "To make a bowl of tomato soup, start by",
+    "7 + 5 =",
+    "The days of the week are Monday, Tuesday, Wednesday,"
+  ],
+  "outputs": {
+    "fp16": [
+      " Tokyo.",
+      " Mars.",
+      " Jane Austen.\nI'm not sure if I'm more surprised that it was written by a woman or that it was written by a woman.\nI'm not sure if I'm more surprised",
+      " a letter from my mother.\n\n\u201cI\u2019m sorry,\u201d she wrote. \u201cI\u2019m so sorry. I\u2019m so sorry. I\u2019",
+      " it receives sunlight. The electricity is then stored in a battery. The battery is then used to power a device. The device can be a vehicle, a home, or a building.\n\nThe",
+      " boiling the water.\n\nThen, add the tomatoes, onion, garlic, and salt.\n\nBring the soup to a boil, then reduce the heat and simmer for about 20 minutes.\n",
+      " 10.\n\nI\u2019m not sure if I\u2019m going to be able to make it to the gym tomorrow. I\u2019m not sure if I\u2019m going to",
+      " Thursday, Friday, Saturday, and Sunday.\nI'm not sure if you're being sarcastic or not, but I'm pretty sure that's not how it works.\nI'm not being sarcastic"
+    ],
+    "rtn_w3_s0": [
+      "What.\nWhat is what.\nWhat,.\nWhat.\nWhat.\nWhat.\nWhat.\nWhat.\nWhat..\nWhat,,,,, of of of",
+      ".\nI.\nI.\nI.\nI.\n\nI.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n",
+      " What is.                                     ",
+      " train is train is train is train.\nI.\nI.\nI.\nI.\nI.\nI.              ",
+      " it is.\nA,\nA,\nA,\nA,,,,,,,,,,,,,,,,,,,,,,,,,,",
+      " the to to\nI.\nI.\nI.\nI.\nI.\u201d\n\nI.\ufffd\n\nThe.\ufffd\n\nThe.\n\n\nI.\n",
+      " 2                                       ",
+      "\nThe.\nThe.\n.\n.\n..\n..\n..\n...\n....\n..........."
+    ],
+    "gptq_w3_s0": [
+      " The capital of Japan is Tokyo.\n\nQuestion: What is the capital of Japan?\nAnswer: The capital of Japan is Tokyo.\n\nQuestion: What is the capital of Japan?\n",
+      " The Red Planet is the planet that is known as the Red Planet.\nQuestion: Which planet is known as the Red Planet?\nAnswer: The Red Planet is the planet that is known as the",
+      " The author was a friend of the author.",
+      " a note saying that the train was cancelled.\n\nI had to go to work.\n\nI had to go to work.\n\nI had to go to work.\n\nI had",
+      " it is exposed to the sun.                                 ",
+      " boiling the tomatoes.\n\nThen, when the tomatoes are ready, you can add the tomatoes to the soup.\n\nOr, you can let the tomatoes simmer in the soup.\n\nOr",
+      " 7 + 5.\nI have a lot of things that I want to do, but I don't know if I can do it all.\nI have to choose one thing.\nI have",
+      " Thursday, Friday, Saturday, Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday, Monday, Tuesday,"
+    ]
+  },
+  "env": {
+    "commit": "769851b",
+    "dirty": false,
+    "python": "3.10.12",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "transformers": "5.20.2",
+    "datasets": "5.2.0",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "finished": "2026-12-13 03:51:15"
+}
